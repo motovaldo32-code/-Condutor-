@@ -1,0 +1,58 @@
+// js/app.js (CONTINUAÇÃO - Cole isso no final do arquivo que você já tem)
+
+    // Login/Registro (continuação)
+    document.getElementById('register-btn').addEventListener('click', function(e) {
+        e.preventDefault();
+        // Simulação de cadastro: apenas volta para a tela de login
+        alert('Cadastro enviado para análise! Por favor, faça login após a aprovação.');
+        showPage('login');
+    });
+
+    // Toggle de Status (Online/Offline)
+    document.getElementById('toggle-status').addEventListener('click', function() {
+        appState.isOnline = !appState.isOnline; // Inverte o status
+        updateStatusDisplay();
+    });
+
+    // Botão de avanço da entrega (Em Andamento)
+    document.getElementById('delivery-step-btn').addEventListener('click', function() {
+        const currentText = this.textContent;
+        if (currentText.includes('Retirado')) {
+            this.textContent = 'Marcar como Entregue';
+            alert('Entrega retirada! Siga para o endereço de destino.');
+            // TODO: Chamar API para atualizar status para "A caminho"
+        } else if (currentText.includes('Entregue')) {
+            this.textContent = 'Entrega Concluída!';
+            this.disabled = true;
+            // TODO: Chamar API para finalizar a corrida
+            alert('Entrega finalizada com sucesso! Você já pode receber novas chamadas.');
+            loadDashboardData(); // Volta para o Dashboard
+            showPage('dashboard');
+        } else {
+            this.textContent = 'Marcar como Item Retirado';
+            // TODO: Chamar API para atualizar status para "Retirada"
+        }
+    });
+    
+    // Abas de Entregas (Em Andamento/Concluídas)
+    document.getElementById('tab-current').addEventListener('click', () => showTab('current'));
+    document.getElementById('tab-completed').addEventListener('click', () => showTab('completed'));
+
+    // Inicialização do PWA (Service Worker)
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('Service Worker registrado com sucesso!', reg))
+            .catch(err => console.log('Erro ao registrar Service Worker:', err));
+    }
+    
+    // Inicia a aplicação na tela de Login
+    updateStatusDisplay();
+    // Se estivesse integrado com o backend, aqui checaríamos um token de login
+    showPage('login'); 
+}
+
+// Inicia o aplicativo quando a página estiver carregada
+document.addEventListener('DOMContentLoaded', initializeApp);
+
+// Exportar funções para uso externo (se necessário, ex: map.js pode precisar de showPage)
+// window.app = { showPage, acceptDelivery }; // Exemplo

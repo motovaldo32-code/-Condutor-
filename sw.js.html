@@ -1,0 +1,66 @@
+// sw.js (Service Worker)
+
+const CACHE_NAME = 'moto-valdo-condutor-v1';
+const urlsToCache = [
+    '/',
+    '/index.html',
+    '/css/style.css',
+    '/js/app.js',
+    '/js/api.js',
+    '/js/map.js',
+    '/manifest.json',
+    // Adicione os links Leaflet (OpenStreetMap)
+    'https://unpkg.com/leaflet/dist/leaflet.css',
+    'https://unpkg.com/leaflet/dist/leaflet.js',
+    // Adicione os assets (ícones, logos)
+    '/assets/icon-72x72.png',
+    '/assets/icon-96x96.png',
+    '/assets/icon-128x128.png',
+    '/assets/icon-144x144.png',
+    '/assets/icon-152x152.png',
+    '/assets/icon-512x512.jpg',
+    // ... e outros ícones necessários para o mapa
+];
+
+// Evento: Instalar (Caching dos arquivos estáticos)
+self.addEventListener('install', event => {
+    console.log('[SW] Instalando Service Worker...');
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then(cache => {
+                console.log('[SW] Cache aberto, adicionando URLs.');
+                return cache.addAll(urlsToCache);
+            })
+    );
+});
+
+// Evento: Fetch (Servir o conteúdo do cache)
+self.addEventListener('fetch', event => {
+    event.respondWith(
+        caches.match(event.request)
+            .then(response => {
+                // Retorna o que está no cache se existir
+                if (response) {
+                    return response;
+                }
+                // Se não estiver no cache, faz a requisição normal
+                return fetch(event.request);
+            })
+    );
+});
+
+// Evento: Activate (Limpeza de caches antigos)
+self.addEventListener('activate', event => {
+    const cacheWhitelist = [CACHE_NAME];
+    event.waitUntil(
+        caches.keys().then(cacheNames => {
+            return Promise.all(
+                cacheNames.map(cacheName => {
+                    if (cacheWhitelist.indexOf(cacheName) === -1) {
+                        return caches.delete(cacheName);
+                    }
+                })
+            );
+        })
+    );
+});

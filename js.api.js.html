@@ -1,0 +1,60 @@
+// js/api.js
+
+const BASE_URL = 'https://sua-api-aqui.com.br/api/v1/condutor'; // Altere para a URL real da sua API
+
+/**
+ * Função simulada para fazer login no Backend.
+ * @param {string} email 
+ * @param {string} password 
+ * @returns {Promise<Object>} Dados do motorista e token.
+ */
+async function fazerLogin(email, password) {
+    console.log('API: Tentando login...');
+    try {
+        // Exemplo de chamada real:
+        /*
+        const response = await fetch(`${BASE_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || 'Erro ao fazer login.');
+        }
+        return data; // Deve conter driverData e token
+        */
+        
+        // Simulação:
+        if (email === 'valdo@email.com' && password === '123') {
+            return { success: true, token: 'fake-jwt', name: 'Valdo' };
+        } else {
+            throw new Error('Email ou senha incorretos (Simulado).');
+        }
+
+    } catch (error) {
+        console.error('Erro de Login:', error);
+        alert(error.message);
+        return null;
+    }
+}
+
+/**
+ * Função simulada para buscar novas entregas disponíveis.
+ * @returns {Promise<Array>} Lista de entregas.
+ */
+async function getAvailableDeliveries() {
+    console.log('API: Buscando entregas disponíveis...');
+    // Exemplo de chamada real:
+    // const response = await fetch(`${BASE_URL}/deliveries/available`, { headers: { 'Authorization': 'Bearer ' + appState.token } });
+    
+    // Simulação de sucesso para integração
+    return [
+        // ... (Dados simulados em app.js)
+    ];
+}
+
+// TODO: Adicionar outras funções da API:
+// async function updateDriverStatus(isOnline) { ... }
+// async function acceptDeliveryAPI(deliveryId) { ... }
+// async function registerDriver(data) { ... }
